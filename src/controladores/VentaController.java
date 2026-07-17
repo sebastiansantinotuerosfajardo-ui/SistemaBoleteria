@@ -17,4 +17,8 @@ public class VentaController {
     public Resultado<Venta> listar() {
         return dao.listar();
     }
+    
+    public Resultado<Venta> eliminar(int id) {
+        return dao.eliminar(id);
+    }
 }

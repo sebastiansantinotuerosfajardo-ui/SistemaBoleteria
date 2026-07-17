@@ -369,7 +369,7 @@ public class PanelVentaDetalle extends javax.swing.JPanel {
     private javax.swing.JTextField jTextField3;
     // End of variables declaration//GEN-END:variables
 
-    private void cargarVentas() {
+    void cargarVentas() {
         Resultado<Venta> resultado = ctrVenta.listar();
         jComboBox1.removeAllItems();
         if (!resultado.isError()) {
@@ -379,7 +379,7 @@ public class PanelVentaDetalle extends javax.swing.JPanel {
         }
     }
 
-    private void cargarEntradas() {
+    void cargarEntradas() {
         Resultado<Entrada> resultado = ctrEntrada.listar();
         jComboBox2.removeAllItems();
         if (!resultado.isError()) {

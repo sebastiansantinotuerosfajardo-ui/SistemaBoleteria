@@ -30,13 +30,22 @@ public class PanelCliente extends javax.swing.JPanel {
             if (!e.getValueIsAdjusting() && tbClientes.getSelectedRow() != -1) {
                 int filaSeleccionada = tbClientes.getSelectedRow();
                 int id = (int) tbClientes.getValueAt(filaSeleccionada, 0);
-                String nombreCompleto = (String) tbClientes.getValueAt(filaSeleccionada, 1);
+                
                 String tipoDoc = (String) tbClientes.getValueAt(filaSeleccionada, 2);
                 String numDoc = (String) tbClientes.getValueAt(filaSeleccionada, 3);
-                
-                String[] partes = nombreCompleto.split(" ", 2);
-                String nombres = partes.length > 0 ? partes[0] : "";
-                String apellidos = partes.length > 1 ? partes[1] : "";
+
+                Resultado<Cliente> resultadoBusqueda = ctrCli.listar();
+                Cliente clienteCompleto = null;
+                if (!resultadoBusqueda.isError()) {
+                    for (Cliente c : resultadoBusqueda.getLista()) {
+                        if (c.getId() == id) {
+                            clienteCompleto = c;
+                            break;
+                        }
+                    }
+                }
+                String nombres = clienteCompleto != null ? clienteCompleto.getNombres() : "";
+                String apellidos = clienteCompleto != null ? clienteCompleto.getApellidos() : "";
                 
                 clienteSeleccionado = new Cliente();
                 clienteSeleccionado.setId(id);

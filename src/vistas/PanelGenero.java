@@ -489,7 +489,7 @@ public class PanelGenero extends javax.swing.JPanel {
         }
     }
     
-    private void cargarCategorias() {
+    void cargarCategorias() {
         Resultado<Categoria> res = ctrCat.listar();
         cbCategoriaGenero.removeAllItems();
 

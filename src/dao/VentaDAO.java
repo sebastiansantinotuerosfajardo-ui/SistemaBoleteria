@@ -25,7 +25,7 @@ public class VentaDAO extends DAOBase implements VentaInterface{
         String mensaje_error = null;
 
         try (Connection cn = sqlserverCn.getConnection();
-             CallableStatement st = cn.prepareCall("{call sp_insertar_venta(?, ?, ?, ?, ?)}")) {
+            CallableStatement st = cn.prepareCall("{call sp_insertar_venta(?, ?, ?, ?, ?, ?)}")) {      
 
             st.setTimestamp(1, Timestamp.valueOf(model.getFecha()));
             st.setString(2, model.getTipo_comprobante());
@@ -101,5 +101,40 @@ public class VentaDAO extends DAOBase implements VentaInterface{
 
         return res;    
     }
-    
+
+    @Override
+    public Resultado<Venta> eliminar(int id) {
+        Resultado<Venta> res = new Resultado<>();
+        boolean error = false;
+        String mensaje_error = null;
+
+        try (Connection cn = sqlserverCn.getConnection();
+             CallableStatement st = cn.prepareCall("{call sp_eliminar_venta(?, ?)}")) {
+
+            st.setInt(1, id);
+            st.registerOutParameter(2, java.sql.Types.VARCHAR);
+
+            st.execute();
+
+            String mensaje = st.getString(2);
+
+            if (mensaje != null && !mensaje.isEmpty()) {
+                error = true;
+                mensaje_error = agregarError(mensaje_error, mensaje);
+            }
+
+        } catch (SQLException e) {
+            error = true;
+            mensaje_error = agregarError(mensaje_error, "Error al eliminar venta -> " + e.getMessage());
+        }
+
+        res.setError(error);
+
+        if (mensaje_error != null && mensaje_error.length() > 0) {
+            mostrarError(mensaje_error);
+        }
+
+        return res;
+    }
+
 }

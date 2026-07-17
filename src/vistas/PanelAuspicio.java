@@ -17,12 +17,41 @@ public class PanelAuspicio extends javax.swing.JPanel {
     private EmpresaController ctrEmpresa = new EmpresaController();
     private EventoController ctrEvento = new EventoController();
     private DefaultTableModel modeloTabla;
+    private Auspicio auspicoSeleccionado = null;
 
     public PanelAuspicio() {
         initComponents();
         cargarEmpresas();
         cargarEventos();
         cargarTabla();
+
+        jTable1.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && jTable1.getSelectedRow() != -1) {
+                int fila = jTable1.getSelectedRow();
+                int id = (int) jTable1.getValueAt(fila, 0);
+
+                Resultado<Auspicio> res = ctrAuspicio.listar();
+                if (!res.isError()) {
+                    for (Auspicio a : res.getLista()) {
+                        if (a.getId() == id) {
+                            auspicoSeleccionado = a;
+                            txtfCantidad.setText(String.valueOf(a.getCantidad()));
+                            for (int i = 0; i < cbEmpresa.getItemCount(); i++) {
+                                if (((Empresa) cbEmpresa.getItemAt(i)).getId() == a.getEmpresa_id()) {
+                                    cbEmpresa.setSelectedIndex(i); break;
+                                }
+                            }
+                            for (int i = 0; i < cbEvento.getItemCount(); i++) {
+                                if (((Evento) cbEvento.getItemAt(i)).getId() == a.getEvento_id()) {
+                                    cbEvento.setSelectedIndex(i); break;
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        });
     }
 
     /**
@@ -43,12 +72,14 @@ public class PanelAuspicio extends javax.swing.JPanel {
         txtfCantidad = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
-        btnRegistrar = new javax.swing.JButton();
-        btnListar = new javax.swing.JButton();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
+        btnNuevo = new javax.swing.JButton();
+        btnGuardar = new javax.swing.JButton();
+        btnLimpiar = new javax.swing.JButton();
+        btnBuscarEvento = new javax.swing.JButton();
+        btnBuscarEmpresa = new javax.swing.JButton();
+        btnActualizarTabla = new javax.swing.JButton();
+        btnModificar = new javax.swing.JButton();
+        btnEliminar = new javax.swing.JButton();
 
         lblTituloAuspicio.setText("REGISTRO DE AUSPICIO");
 
@@ -71,45 +102,59 @@ public class PanelAuspicio extends javax.swing.JPanel {
         ));
         jScrollPane1.setViewportView(jTable1);
 
-        btnRegistrar.setText("NUEVO");
-        btnRegistrar.addActionListener(new java.awt.event.ActionListener() {
+        btnNuevo.setText("NUEVO");
+        btnNuevo.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnRegistrarActionPerformed(evt);
+                btnNuevoActionPerformed(evt);
             }
         });
 
-        btnListar.setText("GUARDAR");
-        btnListar.addActionListener(new java.awt.event.ActionListener() {
+        btnGuardar.setText("GUARDAR");
+        btnGuardar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnListarActionPerformed(evt);
+                btnGuardarActionPerformed(evt);
             }
         });
 
-        jButton1.setText("LIMPIAR");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
+        btnLimpiar.setText("LIMPIAR");
+        btnLimpiar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
+                btnLimpiarActionPerformed(evt);
             }
         });
 
-        jButton2.setText("BUSCAR POR EVENTO");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
+        btnBuscarEvento.setText("BUSCAR POR EVENTO");
+        btnBuscarEvento.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
+                btnBuscarEventoActionPerformed(evt);
             }
         });
 
-        jButton3.setText("BUSCAR POR EMPRESA");
-        jButton3.addActionListener(new java.awt.event.ActionListener() {
+        btnBuscarEmpresa.setText("BUSCAR POR EMPRESA");
+        btnBuscarEmpresa.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton3ActionPerformed(evt);
+                btnBuscarEmpresaActionPerformed(evt);
             }
         });
 
-        jButton4.setText("ACTUALIZAR TABLA");
-        jButton4.addActionListener(new java.awt.event.ActionListener() {
+        btnActualizarTabla.setText("ACTUALIZAR TABLA");
+        btnActualizarTabla.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton4ActionPerformed(evt);
+                btnActualizarTablaActionPerformed(evt);
+            }
+        });
+
+        btnModificar.setText("MODIFICAR");
+        btnModificar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnModificarActionPerformed(evt);
+            }
+        });
+
+        btnEliminar.setText("ELIMINAR");
+        btnEliminar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEliminarActionPerformed(evt);
             }
         });
 
@@ -127,27 +172,30 @@ public class PanelAuspicio extends javax.swing.JPanel {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                                        .addComponent(jLabel3)
-                                        .addGap(18, 18, 18)
-                                        .addComponent(txtfCantidad, javax.swing.GroupLayout.DEFAULT_SIZE, 168, Short.MAX_VALUE))
-                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(jLabel1)
-                                            .addComponent(jLabel2))
-                                        .addGap(18, 18, 18)
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                            .addComponent(cbEmpresa, 0, 170, Short.MAX_VALUE)
-                                            .addComponent(cbEvento, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                                            .addComponent(jLabel3)
+                                            .addGap(18, 18, 18)
+                                            .addComponent(txtfCantidad, javax.swing.GroupLayout.DEFAULT_SIZE, 168, Short.MAX_VALUE))
+                                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                                .addComponent(jLabel1)
+                                                .addComponent(jLabel2))
+                                            .addGap(18, 18, 18)
+                                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                                .addComponent(cbEmpresa, 0, 170, Short.MAX_VALUE)
+                                                .addComponent(cbEvento, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                                    .addComponent(btnModificar)
+                                    .addComponent(btnEliminar))
                                 .addGap(18, 18, 18)
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(btnRegistrar)
-                                    .addComponent(btnListar)
-                                    .addComponent(jButton1)
-                                    .addComponent(jButton2)
-                                    .addComponent(jButton3)
-                                    .addComponent(jButton4))))))
+                                    .addComponent(btnNuevo)
+                                    .addComponent(btnGuardar)
+                                    .addComponent(btnLimpiar)
+                                    .addComponent(btnBuscarEvento)
+                                    .addComponent(btnBuscarEmpresa)
+                                    .addComponent(btnActualizarTabla))))))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -159,37 +207,41 @@ public class PanelAuspicio extends javax.swing.JPanel {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
                     .addComponent(cbEmpresa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnRegistrar))
+                    .addComponent(btnNuevo))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
                     .addComponent(cbEvento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnListar))
+                    .addComponent(btnGuardar))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
                     .addComponent(txtfCantidad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton1))
+                    .addComponent(btnLimpiar))
                 .addGap(18, 18, 18)
-                .addComponent(jButton2)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnBuscarEvento)
+                    .addComponent(btnModificar))
                 .addGap(18, 18, 18)
-                .addComponent(jButton3)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnBuscarEmpresa)
+                    .addComponent(btnEliminar))
                 .addGap(18, 18, 18)
-                .addComponent(jButton4)
+                .addComponent(btnActualizarTabla)
                 .addGap(18, 18, 18)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarActionPerformed
+    private void btnNuevoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevoActionPerformed
         // TODO add your handling code here:
         limpiarCampos();
         cbEmpresa.requestFocus();
         JOptionPane.showMessageDialog(this, "Complete los datos para el nuevo auspicio");
-    }//GEN-LAST:event_btnRegistrarActionPerformed
+    }//GEN-LAST:event_btnNuevoActionPerformed
 
-    private void btnListarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnListarActionPerformed
+    private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
         // TODO add your handling code here:
         if (cbEmpresa.getSelectedIndex() == -1) {
             JOptionPane.showMessageDialog(this, "Seleccione una empresa", "Error", JOptionPane.ERROR_MESSAGE);
@@ -224,14 +276,14 @@ public class PanelAuspicio extends javax.swing.JPanel {
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Cantidad inválida", "Error", JOptionPane.ERROR_MESSAGE);
         }
-    }//GEN-LAST:event_btnListarActionPerformed
+    }//GEN-LAST:event_btnGuardarActionPerformed
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
         // TODO add your handling code here:
         limpiarCampos();
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_btnLimpiarActionPerformed
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void btnBuscarEventoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarEventoActionPerformed
         // TODO add your handling code here:
         if (cbEvento.getSelectedIndex() == -1) {
             JOptionPane.showMessageDialog(this, "Seleccione un evento para buscar", "Error", JOptionPane.ERROR_MESSAGE);
@@ -240,9 +292,9 @@ public class PanelAuspicio extends javax.swing.JPanel {
         
         Evento evento = (Evento) cbEvento.getSelectedItem();
         buscarPorEvento(evento.getId());
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_btnBuscarEventoActionPerformed
 
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+    private void btnBuscarEmpresaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarEmpresaActionPerformed
         // TODO add your handling code here:
         if (cbEmpresa.getSelectedIndex() == -1) {
             JOptionPane.showMessageDialog(this, "Seleccione una empresa para buscar", "Error", JOptionPane.ERROR_MESSAGE);
@@ -251,15 +303,67 @@ public class PanelAuspicio extends javax.swing.JPanel {
         
         Empresa empresa = (Empresa) cbEmpresa.getSelectedItem();
         buscarPorEmpresa(empresa.getId());
-    }//GEN-LAST:event_jButton3ActionPerformed
+    }//GEN-LAST:event_btnBuscarEmpresaActionPerformed
 
-    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+    private void btnActualizarTablaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarTablaActionPerformed
         // TODO add your handling code here:
         cargarTabla();
         JOptionPane.showMessageDialog(this, "Tabla actualizada");
-    }//GEN-LAST:event_jButton4ActionPerformed
+    }//GEN-LAST:event_btnActualizarTablaActionPerformed
 
-    private void cargarEmpresas() {
+    private void btnModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarActionPerformed
+        // TODO add your handling code here:
+        if (auspicoSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Seleccione un auspicio de la tabla", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        String cantStr = txtfCantidad.getText().trim();
+        if (cantStr.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingrese la cantidad", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        try {
+            int cantidad = Integer.parseInt(cantStr);
+            if (cantidad <= 0) {
+                JOptionPane.showMessageDialog(this, "La cantidad debe ser mayor a 0", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            auspicoSeleccionado.setCantidad(cantidad);
+            auspicoSeleccionado.setEmpresa_id(((Empresa) cbEmpresa.getSelectedItem()).getId());
+            auspicoSeleccionado.setEvento_id(((Evento) cbEvento.getSelectedItem()).getId());
+            Resultado<Auspicio> res = ctrAuspicio.actualizar(auspicoSeleccionado);
+            if (!res.isError()) {
+                JOptionPane.showMessageDialog(this, "Auspicio modificado correctamente");
+                auspicoSeleccionado = null;
+                limpiarCampos();
+                cargarTabla();
+            }
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Cantidad inválida", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnModificarActionPerformed
+
+    private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
+        // TODO add your handling code here:
+        if (auspicoSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Seleccione un auspicio de la tabla", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        int conf = JOptionPane.showConfirmDialog(this,
+            "¿Eliminar auspicio ID " + auspicoSeleccionado.getId() + "?",
+            "Confirmar", JOptionPane.YES_NO_OPTION);
+        if (conf == JOptionPane.YES_OPTION) {
+            Resultado<Auspicio> res = ctrAuspicio.eliminar(auspicoSeleccionado.getId());
+            if (!res.isError()) {
+                JOptionPane.showMessageDialog(this, "Auspicio eliminado correctamente");
+                auspicoSeleccionado = null;
+                limpiarCampos();
+                cargarTabla();
+            }
+        }
+    }//GEN-LAST:event_btnEliminarActionPerformed
+
+    void cargarEmpresas() {
         Resultado<Empresa> resultado = ctrEmpresa.listar();
         cbEmpresa.removeAllItems();
         
@@ -270,7 +374,7 @@ public class PanelAuspicio extends javax.swing.JPanel {
         }
     }
     
-    private void cargarEventos() {
+    void cargarEventos() {
         Resultado<Evento> resultado = ctrEvento.listar();
         cbEvento.removeAllItems();
         
@@ -412,7 +516,6 @@ public class PanelAuspicio extends javax.swing.JPanel {
             jTable1.setModel(modeloFiltrado);
         }
     }
-
     
     private void limpiarCampos() {
         if (cbEmpresa.getItemCount() > 0) cbEmpresa.setSelectedIndex(0);
@@ -421,14 +524,16 @@ public class PanelAuspicio extends javax.swing.JPanel {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnListar;
-    private javax.swing.JButton btnRegistrar;
+    private javax.swing.JButton btnActualizarTabla;
+    private javax.swing.JButton btnBuscarEmpresa;
+    private javax.swing.JButton btnBuscarEvento;
+    private javax.swing.JButton btnEliminar;
+    private javax.swing.JButton btnGuardar;
+    private javax.swing.JButton btnLimpiar;
+    private javax.swing.JButton btnModificar;
+    private javax.swing.JButton btnNuevo;
     private javax.swing.JComboBox<Empresa> cbEmpresa;
     private javax.swing.JComboBox<Evento> cbEvento;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

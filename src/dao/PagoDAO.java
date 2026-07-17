@@ -25,7 +25,7 @@ public class PagoDAO extends DAOBase implements PagoInterface{
         String mensaje_error = null;
 
         try (Connection cn = sqlserverCn.getConnection();
-             CallableStatement st = cn.prepareCall("{call sp_insertar_pago(?, ?, ?, ?, ?, ?)}")) {
+            CallableStatement st = cn.prepareCall("{call sp_insertar_pago(?, ?, ?, ?, ?, ?, ?)}")) {
 
             st.setInt(1, model.getVenta_id());
             st.setInt(2, model.getMetodo_id());

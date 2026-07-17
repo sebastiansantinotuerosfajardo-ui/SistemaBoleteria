@@ -36,24 +36,18 @@ public class PanelPromocion extends javax.swing.JPanel {
             if (!e.getValueIsAdjusting() && tbPromociones.getSelectedRow() != -1) {
                 int fila = tbPromociones.getSelectedRow();
                 int id = (int) tbPromociones.getValueAt(fila, 0);
+                String nombreEvento = (String) tbPromociones.getValueAt(fila, 1);
                 String descripcion = (String) tbPromociones.getValueAt(fila, 2);
                 String tipo = (String) tbPromociones.getValueAt(fila, 3);
                 String valorStr = (String) tbPromociones.getValueAt(fila, 4);
-                
+
+                // FIX: se crea el objeto ANTES de usarlo
+                promocionSeleccionada = new Promocion();
+                promocionSeleccionada.setId(id);
+                promocionSeleccionada.setDescripcion(descripcion);
+
                 txtDescripcionPromocion.setText(descripcion);
-                
-                if ("IMPORTE".equals(tipo)) {
-                    rbImporte.setSelected(true);
-                    txtImportePromocion.setText(valorStr.replace("S/", "").trim());
-                    txtPorcentajePromocion.setText("");
-                } else if ("PORCENTAJE".equals(tipo)) {
-                    rbPorcentaje.setSelected(true);
-                    txtPorcentajePromocion.setText(valorStr.replace("%", "").trim());
-                    txtImportePromocion.setText("");
-                }
-                habilitarDescuento();
-                
-                String nombreEvento = (String) tbPromociones.getValueAt(fila, 1);
+
                 for (int i = 0; i < cbEvento.getItemCount(); i++) {
                     Evento ev = (Evento) cbEvento.getItemAt(i);
                     if (ev.getNombre().equals(nombreEvento)) {
@@ -61,29 +55,30 @@ public class PanelPromocion extends javax.swing.JPanel {
                         break;
                     }
                 }
-                
-                promocionSeleccionada = new Promocion();
-                promocionSeleccionada.setId(id);
-                promocionSeleccionada.setDescripcion(descripcion);
                 promocionSeleccionada.setEvento_id(((Evento) cbEvento.getSelectedItem()).getId());
-                
+
                 if ("IMPORTE".equals(tipo)) {
+                    rbImporte.setSelected(true);
+                    habilitarDescuento();
                     try {
-                        double valor = Double.parseDouble(valorStr);
+                        double valor = Double.parseDouble(valorStr.replace("S/", "").trim());
                         promocionSeleccionada.setImporte(Optional.of(valor));
                         promocionSeleccionada.setPorcentaje(Optional.empty());
-                    } catch (NumberFormatException ex) {
-                        // Ignorar error
-                    }
+                        txtImportePromocion.setText(String.valueOf(valor));
+                    } catch (NumberFormatException ex) { }
                 } else if ("PORCENTAJE".equals(tipo)) {
+                    rbPorcentaje.setSelected(true);
+                    habilitarDescuento();
                     try {
                         double valor = Double.parseDouble(valorStr.replace("%", "").trim());
                         promocionSeleccionada.setPorcentaje(Optional.of(valor));
                         promocionSeleccionada.setImporte(Optional.empty());
-                    } catch (NumberFormatException ex) {
-                        // Ignorar error
-                    }
+                        txtPorcentajePromocion.setText(String.valueOf(valor));
+                    } catch (NumberFormatException ex) { }
                 }
+
+                modoEdicion = true;
+                btnRegistrar.setText("ACTUALIZAR");
             }
         });
     }
@@ -537,7 +532,7 @@ public class PanelPromocion extends javax.swing.JPanel {
         }
     }
 
-    private void cargarEventos() {
+    void cargarEventos() {
         Resultado<Evento> resultado = ctrEvento.listar();
         cbEvento.removeAllItems();
         if (!resultado.isError()) {

@@ -6,6 +6,9 @@ import controladores.MetodoPagoController;
 import controladores.VentaController;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import modelos.MetodoPago;
@@ -27,6 +30,15 @@ public class PanelPago extends javax.swing.JPanel {
         cargarMetodosPago();
         cargarVentas();
         cargarLista();
+        jSpinner1.setModel(new javax.swing.SpinnerDateModel());
+        jSpinner1.setEditor(new javax.swing.JSpinner.DateEditor(jSpinner1, "dd/MM/yyyy"));
+
+        jComboBox3.setModel(new DefaultComboBoxModel<>(new String[]{"Pendiente", "Pagado", "Anulado"}));
+
+        cargarMetodosPago();
+        cargarVentas();
+        cargarLista();
+        jTextField1.setEnabled(false);
         jTextField1.setEnabled(false);
         
         jTable1.getSelectionModel().addListSelectionListener(e -> {
@@ -55,8 +67,9 @@ public class PanelPago extends javax.swing.JPanel {
                     }
                 }
                 
+                jTextField1.setEnabled(true);
                 jTextField1.setText(monto.toString());
-                jSpinner1.setValue(fecha);
+                jSpinner1.setValue(Date.from(fecha.atZone(ZoneId.systemDefault()).toInstant()));
                 jComboBox3.setSelectedItem(estado);
                 jTextArea1.setText(observacion);
                 
@@ -301,7 +314,8 @@ public class PanelPago extends javax.swing.JPanel {
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
         limpiarCampos();
-        jSpinner1.setValue(LocalDateTime.now());
+        limpiarCampos();
+        jSpinner1.setValue(new Date());
         jTextField1.setText("0.00");
         jComboBox3.setSelectedItem("Pendiente");
         jTextArea1.setText("");
@@ -331,7 +345,8 @@ public class PanelPago extends javax.swing.JPanel {
             pago.setVenta_id(ventaSeleccionada.getId());
             pago.setMetodo_id(metodoSeleccionado.getId());
             pago.setMonto(new BigDecimal(jTextField1.getText().trim()));
-            pago.setFecha((LocalDateTime) jSpinner1.getValue());
+            Date fechaSeleccionada = (Date) jSpinner1.getValue();
+            pago.setFecha(LocalDateTime.ofInstant(fechaSeleccionada.toInstant(), ZoneId.systemDefault()));
             pago.setEstado((String) jComboBox3.getSelectedItem());
             pago.setObservacion(jTextArea1.getText().trim());
 
@@ -465,7 +480,7 @@ public class PanelPago extends javax.swing.JPanel {
     private javax.swing.JTextField jTextField1;
     // End of variables declaration//GEN-END:variables
 
-    private void cargarMetodosPago() {
+    void cargarMetodosPago() {
         Resultado<MetodoPago> resultado = ctrMetodo.listar();
         jComboBox2.removeAllItems();
         if (!resultado.isError()) {
@@ -475,7 +490,7 @@ public class PanelPago extends javax.swing.JPanel {
         }
     }
 
-    private void cargarVentas() {
+    void cargarVentas() {
         Resultado<Venta> resultado = ctrVenta.listar();
         jComboBox1.removeAllItems();
         if (!resultado.isError()) {
@@ -601,7 +616,7 @@ public class PanelPago extends javax.swing.JPanel {
         if (jComboBox2.getItemCount() > 0) jComboBox2.setSelectedIndex(0);
         if (jComboBox3.getItemCount() > 0) jComboBox3.setSelectedItem("Pendiente");
         jTextField1.setText("");
-        jSpinner1.setValue(LocalDateTime.now());
+        jSpinner1.setValue(new Date());
         jTextArea1.setText("");
         jTextField1.setEnabled(false);
         pagoSeleccionado = null;

@@ -99,16 +99,21 @@ public class AuspicioDAO extends DAOBase implements AuspicioInterface{
         String mensaje_error = null;
 
         try (Connection cn = sqlserverCn.getConnection();
-             CallableStatement st = cn.prepareCall("{call sp_actualizar_auspicio(?, ?, ?, ?)}")) {
+             CallableStatement st = cn.prepareCall("{call sp_actualizar_auspicio(?, ?, ?, ?, ?)}")) {
 
             st.setInt(1, model.getId());
             st.setInt(2, model.getCantidad());
             st.setInt(3, model.getEmpresa_id());
             st.setInt(4, model.getEvento_id());
-            // si tu SP tiene @mensaje OUTPUT, registrarlo como param 5
-            // st.registerOutParameter(5, java.sql.Types.VARCHAR);
+            st.registerOutParameter(5, java.sql.Types.VARCHAR);
 
             st.execute();
+
+            String mensaje = st.getString(5);
+            if (mensaje != null && !mensaje.isEmpty()) {
+                error = true;
+                mensaje_error = agregarError(mensaje_error, mensaje);
+            }
 
         } catch (SQLException e) {
             error = true;

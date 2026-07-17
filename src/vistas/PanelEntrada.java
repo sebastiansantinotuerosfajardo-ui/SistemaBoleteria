@@ -31,6 +31,7 @@ public class PanelEntrada extends javax.swing.JPanel {
 
     public PanelEntrada() {
         initComponents();
+        jComboBox3.addActionListener(e -> cargarCombos());
         cargarCombos();
         cargarTabla();
         
@@ -357,7 +358,7 @@ public class PanelEntrada extends javax.swing.JPanel {
         cargarTabla();
     }//GEN-LAST:event_jButton6ActionPerformed
 
-    private void cargarCombos() {
+    void cargarCombos() {
         // Cargar eventos
         Resultado<Evento> resEventos = ctrEvento.listar();
         jComboBox1.removeAllItems();
@@ -385,12 +386,15 @@ public class PanelEntrada extends javax.swing.JPanel {
             }
         }
         
-        // Cargar zonas
-        Resultado<Zona> resZonas = ctrZona.listar();
+        // Cargar zonas del local seleccionado
         jComboBox4.removeAllItems();
-        if (!resZonas.isError()) {
+        Local localSel = (Local) jComboBox3.getSelectedItem();
+        Resultado<Zona> resZonas = ctrZona.listar();
+        if (localSel != null && !resZonas.isError()) {
             for (Zona zona : resZonas.getLista()) {
-                jComboBox4.addItem(zona);
+                if (zona.getLocal_id() == localSel.getId()) {
+                    jComboBox4.addItem(zona);
+                }
             }
         }
         

@@ -45,12 +45,20 @@ public class PanelParticipante extends javax.swing.JPanel {
                 // Seleccionar género en combobox
                 for (int i = 0; i < cbGenero.getItemCount(); i++) {
                     Genero gen = (Genero) cbGenero.getItemAt(i);
-                    if (obtenerNombreGenero(gen.getId()).equals(nombreGenero)) {
+                    if (gen.getId() == participanteSeleccionado.getGenero_id()) {
                         cbGenero.setSelectedIndex(i);
                         break;
                     }
                 }
             }
+        });
+        
+        jComboBox1.addActionListener(e -> {
+            int idx = jComboBox1.getSelectedIndex();
+            if (idx <= 0) return; // índice 0 es el placeholder
+            // Seleccionar la fila correspondiente en la tabla
+            tbParticipantes.setRowSelectionInterval(idx - 1, idx - 1);
+            tbParticipantes.scrollRectToVisible(tbParticipantes.getCellRect(idx - 1, 0, true));
         });
     }
 
@@ -357,7 +365,7 @@ public class PanelParticipante extends javax.swing.JPanel {
         txtNombre.requestFocus();
     }//GEN-LAST:event_jButton3ActionPerformed
 
-    private void cargarGeneros() {
+    void cargarGeneros() {
         Resultado<Genero> resultado = ctrGenero.listar();
 
         cbGenero.removeAllItems();
@@ -472,7 +480,16 @@ public class PanelParticipante extends javax.swing.JPanel {
             }
         }
 
-        tbParticipantes.setModel(modeloTabla);  
+        tbParticipantes.setModel(modeloTabla);
+
+        // Cargar combobox de búsqueda rápida
+        jComboBox1.removeAllItems();
+        jComboBox1.addItem("-- Seleccionar participante --");
+        if (!resultado.isError()) {
+            for (Participante p : resultado.getLista()) {
+                jComboBox1.addItem(p.getNombre());
+            }
+        }
     }
 
     private String obtenerNombreGenero(int genero_id) {
@@ -492,6 +509,9 @@ public class PanelParticipante extends javax.swing.JPanel {
         txtNombre.setText("");
         if (cbGenero.getItemCount() > 0) {
             cbGenero.setSelectedIndex(0);
+        }
+        if (jComboBox1.getItemCount() > 0) {
+            jComboBox1.setSelectedIndex(0);
         }
         participanteSeleccionado = null;
         if (tbParticipantes.getRowCount() > 0) {

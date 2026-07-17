@@ -285,7 +285,7 @@ public class PanelEventoParticipante extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_jComboBox2ActionPerformed
 
-    private void cargarEventos() {
+    void cargarEventos() {
         Resultado<Evento> resultado = ctrEvento.listar();
         jComboBox1.removeAllItems();
         
@@ -296,7 +296,7 @@ public class PanelEventoParticipante extends javax.swing.JPanel {
         }
     }
     
-    private void cargarParticipantes() {
+    void cargarParticipantes() {
         Resultado<Participante> resultado = ctrParticipante.listar();
         jComboBox2.removeAllItems();
         

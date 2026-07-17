@@ -36,16 +36,59 @@ public class PanelPrincipal extends javax.swing.JFrame {
             switch (titulo) {
                 case "Evento" -> {
                     PanelEvento evt = (PanelEvento) tabPanel.getComponentAt(index);
-                    
                     evt.cargarLocales();
                 }
                 case "Local" -> {
                     PanelLocal loc = (PanelLocal) tabPanel.getComponentAt(index);
-                    
                     loc.cargarDistritos();
                 }
+                case "Auspicio" -> {
+                    PanelAuspicio aus = (PanelAuspicio) tabPanel.getComponentAt(index);
+                    aus.cargarEmpresas();
+                    aus.cargarEventos();
+                }
+                case "Entrada" -> {
+                    PanelEntrada ent = (PanelEntrada) tabPanel.getComponentAt(index);
+                    ent.cargarCombos();
+                }
+                case "Evento Participante" -> {
+                    PanelEventoParticipante evtPar = (PanelEventoParticipante) tabPanel.getComponentAt(index);
+                    evtPar.cargarEventos();
+                    evtPar.cargarParticipantes();
+                }
+                case "Genero" -> {
+                    PanelGenero gen = (PanelGenero) tabPanel.getComponentAt(index);
+                    gen.cargarCategorias();
+                }
+                case "Participante" -> {
+                    PanelParticipante par = (PanelParticipante) tabPanel.getComponentAt(index);
+                    par.cargarGeneros();
+                }
+                case "Promocion" -> {
+                    PanelPromocion promo = (PanelPromocion) tabPanel.getComponentAt(index);
+                    promo.cargarEventos();
+                }
+                case "Venta" -> {
+                    PanelVenta venta = (PanelVenta) tabPanel.getComponentAt(index);
+                    venta.cargarClientes();
+                    venta.cargarEventos();
+                }
+                case "Venta Detalle" -> {
+                    PanelVentaDetalle ventaDet = (PanelVentaDetalle) tabPanel.getComponentAt(index);
+                    ventaDet.cargarVentas();
+                    ventaDet.cargarEntradas();
+                }
+                case "Pago" -> {
+                    PanelPago pago = (PanelPago) tabPanel.getComponentAt(index);
+                    pago.cargarMetodosPago();
+                    pago.cargarVentas();
+                }
+                case "Zona" -> {
+                    PanelZona zona = (PanelZona) tabPanel.getComponentAt(index);
+                    zona.cargarLocales();
+                }
                 default -> {
-                    
+
                 }
             }
         });

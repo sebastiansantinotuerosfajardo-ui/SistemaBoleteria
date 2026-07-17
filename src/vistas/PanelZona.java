@@ -377,7 +377,7 @@ public class PanelZona extends javax.swing.JPanel {
     private javax.swing.JTextField jTextField2;
     // End of variables declaration//GEN-END:variables
 
-    private void cargarLocales() {
+    void cargarLocales() {
         Resultado<Local> resultado = ctrLocal.listar();
         jComboBox1.removeAllItems();
         if (!resultado.isError()) {

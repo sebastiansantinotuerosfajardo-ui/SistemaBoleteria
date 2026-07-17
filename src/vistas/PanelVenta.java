@@ -5,6 +5,9 @@ import controladores.VentaController;
 import controladores.ClienteController;
 import controladores.EventoController;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import modelos.Venta;
@@ -23,6 +26,13 @@ public class PanelVenta extends javax.swing.JPanel {
 
     public PanelVenta() {
         initComponents();
+
+        jSpinner1.setModel(new javax.swing.SpinnerDateModel());
+        jSpinner1.setEditor(new javax.swing.JSpinner.DateEditor(jSpinner1, "dd/MM/yyyy"));
+        jSpinner1.setValue(new Date());
+
+        jComboBox1.setModel(new DefaultComboBoxModel<>(new String[]{"Boleta", "Factura"}));
+
         cargarClientes();
         cargarEventos();
         cargarLista();
@@ -37,8 +47,8 @@ public class PanelVenta extends javax.swing.JPanel {
                 String nombreCliente = (String) jTable2.getValueAt(fila, 4);
                 String nombreEvento = (String) jTable2.getValueAt(fila, 5);
                 
-                jSpinner1.setValue(fecha);
-                jComboBox1.setSelectedItem(tipoComprobante);
+                jSpinner1.setValue(Date.from(fecha.atZone(ZoneId.systemDefault()).toInstant()));
+                jComboBox1.setSelectedItem(tipoComprobante);    
                 jTextField1.setText(numeroComprobante);
                 
                 for (int i = 0; i < jComboBox2.getItemCount(); i++) {
@@ -341,7 +351,7 @@ public class PanelVenta extends javax.swing.JPanel {
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
         limpiarCampos();
-        jSpinner1.setValue(LocalDateTime.now());
+        jSpinner1.setValue(new Date());
         jTextField1.setText(generarNumeroComprobante());
         jTextArea1.setText("");
         JOptionPane.showMessageDialog(this, "Complete los datos para la nueva venta");
@@ -375,7 +385,8 @@ public class PanelVenta extends javax.swing.JPanel {
         }
 
         try {
-            venta.setFecha((LocalDateTime) jSpinner1.getValue());
+            Date fechaSeleccionada = (Date) jSpinner1.getValue();
+            venta.setFecha(LocalDateTime.ofInstant(fechaSeleccionada.toInstant(), ZoneId.systemDefault()));
             venta.setTipo_comprobante((String) jComboBox1.getSelectedItem());
             venta.setNumero_comprobante(jTextField1.getText().trim());
             Cliente clienteSeleccionado = (Cliente) jComboBox2.getSelectedItem();
@@ -453,9 +464,12 @@ public class PanelVenta extends javax.swing.JPanel {
         int confirm = JOptionPane.showConfirmDialog(this,
             "¿Anular esta venta?", "Confirmar", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            JOptionPane.showMessageDialog(this, "Venta anulada (función en desarrollo)");
-            limpiarCampos();
-            cargarLista();
+            Resultado<Venta> res = ctrVenta.eliminar(ventaSeleccionada.getId());
+            if (!res.isError()) {
+                JOptionPane.showMessageDialog(this, "Venta anulada correctamente");
+                limpiarCampos();
+                cargarLista();
+            }
         }
     }//GEN-LAST:event_jButton11ActionPerformed
 
@@ -497,7 +511,7 @@ public class PanelVenta extends javax.swing.JPanel {
     private javax.swing.JTextField jTextField1;
     // End of variables declaration//GEN-END:variables
 
-    private void cargarClientes() {
+    void cargarClientes() {
         Resultado<Cliente> resultado = ctrCliente.listar();
         jComboBox2.removeAllItems();
         if (!resultado.isError()) {
@@ -507,7 +521,7 @@ public class PanelVenta extends javax.swing.JPanel {
         }
     }
 
-    private void cargarEventos() {
+    void cargarEventos() {
         Resultado<Evento> resultado = ctrEvento.listar();
         jComboBox3.removeAllItems();
         if (!resultado.isError()) {
@@ -574,7 +588,7 @@ public class PanelVenta extends javax.swing.JPanel {
     }
 
     private void limpiarCampos() {
-        jSpinner1.setValue(LocalDateTime.now());
+        jSpinner1.setValue(new Date());
         jComboBox1.setSelectedIndex(0);
         jTextField1.setText(generarNumeroComprobante());
         if (jComboBox2.getItemCount() > 0) jComboBox2.setSelectedIndex(0);
